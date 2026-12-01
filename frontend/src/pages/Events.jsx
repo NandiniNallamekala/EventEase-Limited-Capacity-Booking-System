@@ -48,8 +48,12 @@ function Events() {
               </Link>
 
               <Link to="/my-holds" className="nav-link">
-  My Holds ⏳
-</Link>
+                My Holds ⏳
+              </Link>
+
+              <Link to="/change-password" className="nav-link">
+                Change Password 🔐
+              </Link>
 
               <button
                 className="logout-button"
@@ -158,7 +162,6 @@ function Events() {
                   </p>
                 </div>
 
-                {/* SEAT DETAILS */}
                 <div className="seat-details">
                   <div>
                     <span>Total Capacity</span>
@@ -167,14 +170,12 @@ function Events() {
 
                   <div>
                     <span>Available Seats</span>
-
                     <strong className="available-count">
                       {event.availableSeats}
                     </strong>
                   </div>
                 </div>
 
-                {/* BOOKING BUTTON */}
                 {event.availableSeats <= 0 ? (
                   <button className="book-button" disabled>
                     Sold Out
@@ -207,3 +208,4 @@ function Events() {
 }
 
 export default Events;
+

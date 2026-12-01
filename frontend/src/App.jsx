@@ -2,6 +2,7 @@
 import MyHolds from "./pages/MyHolds";
 import EventDetails from "./pages/EventDetails";
 import OrganiserDashboard from "./pages/OrganiserDashboard";
+import ChangePassword from "./pages/ChangePassword";
 
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 
@@ -41,6 +42,11 @@ function App() {
         <Route path="/events/:eventId" element={<EventDetails />} />
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/my-holds" element={<MyHolds />} />
+
+        <Route
+          path="/change-password"
+          element={<ChangePassword />}
+        />
 
         <Route
           path="/organiser-dashboard"

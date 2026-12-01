@@ -65,6 +65,13 @@ export const loginUser = (userData) =>
     body: JSON.stringify(userData),
   });
 
+// CHANGE PASSWORD
+export const changePassword = (passwordData) =>
+  apiRequest("/auth/change-password", {
+    method: "PATCH",
+    body: JSON.stringify(passwordData),
+  });
+
 
 // ============================================
 // EVENT APIs
@@ -93,7 +100,6 @@ export const createHold = (eventId, seats) =>
 export const getMyHolds = () =>
   apiRequest("/holds/my");
 
-// NEW: Cancel seat hold
 export const cancelSeatHold = (holdId) =>
   apiRequest(`/holds/${holdId}/cancel`, {
     method: "DELETE",
@@ -119,3 +125,4 @@ export const cancelBooking = (bookingId) =>
   apiRequest(`/bookings/${bookingId}/cancel`, {
     method: "PATCH",
   });
+

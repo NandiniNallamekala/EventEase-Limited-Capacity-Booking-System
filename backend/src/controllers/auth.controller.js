@@ -1,3 +1,5 @@
+
+
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../db.js";
@@ -6,7 +8,10 @@ const BCRYPT_ROUNDS = 12;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Used to keep login response time similar whether or not the user exists
-const DUMMY_HASH = bcrypt.hashSync("dummy-password-for-timing", BCRYPT_ROUNDS);
+const DUMMY_HASH = bcrypt.hashSync(
+  "dummy-password-for-timing",
+  BCRYPT_ROUNDS
+);
 
 // Generate JWT token
 const generateToken = (user) => {
@@ -15,12 +20,20 @@ const generateToken = (user) => {
   }
 
   return jwt.sign(
-    { userId: user.id, role: user.role },
+    {
+      userId: user.id,
+      role: user.role,
+      tokenVersion: user.tokenVersion ?? 0,
+    },
     process.env.JWT_SECRET,
-    { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
+    {
+      algorithm: "HS256",
+      expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+    }
   );
 };
 
+// Remove sensitive information from user response
 const sanitizeUser = (user) => ({
   id: user.id,
   name: user.name,
@@ -31,12 +44,18 @@ const sanitizeUser = (user) => ({
 const isNonEmptyString = (value) =>
   typeof value === "string" && value.trim().length > 0;
 
-// User Signup
+// ===============================
+// USER SIGNUP
+// ===============================
 export const signup = async (req, res) => {
   try {
     const { name, email, password } = req.body ?? {};
 
-    if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
+    if (
+      !isNonEmptyString(name) ||
+      !isNonEmptyString(email) ||
+      !isNonEmptyString(password)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Name, email and password are required",
@@ -53,22 +72,30 @@ export const signup = async (req, res) => {
       });
     }
 
-    if (normalizedEmail.length > 254 || !EMAIL_REGEX.test(normalizedEmail)) {
+    if (
+      normalizedEmail.length > 254 ||
+      !EMAIL_REGEX.test(normalizedEmail)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Please provide a valid email address",
       });
     }
 
-    // bcrypt only uses the first 72 bytes
-    if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
+    if (
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
       return res.status(400).json({
         success: false,
         message: "Password must be between 8 and 72 characters",
       });
     }
 
-    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(
+      password,
+      BCRYPT_ROUNDS
+    );
 
     const user = await prisma.user.create({
       data: {
@@ -87,7 +114,6 @@ export const signup = async (req, res) => {
       user: sanitizeUser(user),
     });
   } catch (error) {
-    // Unique constraint violation (email already exists)
     if (error.code === "P2002") {
       return res.status(409).json({
         success: false,
@@ -104,23 +130,29 @@ export const signup = async (req, res) => {
   }
 };
 
-// User Login
+// ===============================
+// USER LOGIN
+// ===============================
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body ?? {};
 
-    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
+    if (
+      !isNonEmptyString(email) ||
+      !isNonEmptyString(password)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required",
       });
     }
+
     if (Buffer.byteLength(password, "utf8") > 72) {
-  return res.status(400).json({
-    success: false,
-    message: "Invalid password length",
-  });
-}
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password length",
+      });
+    }
 
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -128,7 +160,6 @@ export const login = async (req, res) => {
       where: { email: normalizedEmail },
     });
 
-    // Always run bcrypt.compare to avoid leaking which emails exist via timing
     const passwordMatch = await bcrypt.compare(
       password,
       user ? user.passwordHash : DUMMY_HASH
@@ -155,6 +186,80 @@ export const login = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Something went wrong during login",
+    });
+  }
+};
+
+// ===============================
+// CHANGE PASSWORD
+// No current password required
+// ===============================
+export const changePassword = async (req, res) => {
+  try {
+    const { newPassword, confirmPassword } = req.body ?? {};
+
+    if (
+      typeof newPassword !== "string" ||
+      typeof confirmPassword !== "string" ||
+      !newPassword ||
+      !confirmPassword
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "New password and confirm password are required",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Passwords do not match",
+      });
+    }
+
+    if (
+      newPassword.length < 8 ||
+      Buffer.byteLength(newPassword, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be between 8 and 72 characters",
+      });
+    }
+
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Please log in to change your password",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(
+      newPassword,
+      BCRYPT_ROUNDS
+    );
+
+    // Update password and invalidate all existing sessions
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        passwordHash,
+        tokenVersion: {
+          increment: 1,
+        },
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully. Please log in again.",
+    });
+  } catch (error) {
+    console.error("Change password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Something went wrong while changing password",
     });
   }
 };

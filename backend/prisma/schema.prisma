@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -30,6 +31,11 @@ model User {
   passwordHash String
   role         UserRole @default(USER)
 
+  // Authentication security
+  tokenVersion       Int                @default(0)
+  passwordResetTokens PasswordResetToken[]
+
+  // Relations
   events       Event[]
   holds        SeatHold[]
   bookings     Booking[]
@@ -102,4 +108,19 @@ model Booking {
   @@unique([userId, idempotencyKey])
   @@index([userId])
   @@index([eventId, status])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }

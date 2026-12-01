@@ -2,7 +2,10 @@
 import jwt from "jsonwebtoken";
 import prisma from "../db.js";
 
-// Middleware 1: Verify whether the user is logged in
+// ============================================
+// MIDDLEWARE 1: VERIFY AUTHENTICATION
+// ============================================
+
 export const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -39,6 +42,7 @@ export const protect = async (req, res, next) => {
         name: true,
         email: true,
         role: true,
+        tokenVersion: true,
       },
     });
 
@@ -46,7 +50,18 @@ export const protect = async (req, res, next) => {
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "User account not found",
+        message: "User account not found.",
+      });
+    }
+
+    // Check whether token version is valid
+    if (
+      !Number.isInteger(decoded.tokenVersion) ||
+      decoded.tokenVersion !== user.tokenVersion
+    ) {
+      return res.status(401).json({
+        success: false,
+        message: "Your session has expired. Please login again.",
       });
     }
 
@@ -58,31 +73,34 @@ export const protect = async (req, res, next) => {
   } catch (error) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired authentication token",
+      message: "Invalid or expired authentication token.",
     });
   }
 };
 
-// Middleware 2: Check user role
+
+// ============================================
+// MIDDLEWARE 2: CHECK USER ROLE
+// ============================================
+
 export const requireRole = (...allowedRoles) => {
   return (req, res, next) => {
 
-    // Check authentication
     if (!req.user) {
       return res.status(401).json({
         success: false,
-        message: "Please login first",
+        message: "Please login first.",
       });
     }
 
-    // Check authorization
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: "You do not have permission to perform this action",
+        message: "You do not have permission to perform this action.",
       });
     }
 
     next();
   };
 };
+
