@@ -1,0 +1,348 @@
+
+.my-holds-page {
+  min-height: 100vh;
+  background: #f4f3ff;
+  color: #30264f;
+  padding-bottom: 50px;
+}
+
+.holds-navbar {
+  height: 75px;
+  padding: 0 8%;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 3px 15px rgba(40, 30, 90, 0.08);
+}
+
+.holds-navbar h2 {
+  color: #4938a8;
+  font-size: 27px;
+}
+
+.holds-navbar h2 span {
+  color: #ed65a5;
+}
+
+.holds-navbar button,
+.empty-holds button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  background: #4938a8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.holds-hero {
+  margin: 30px 5%;
+  padding: 55px 20px;
+  text-align: center;
+  color: white;
+  border-radius: 22px;
+  background: linear-gradient(120deg, #382b91, #7650d2, #c05bb9);
+}
+
+.holds-hero p {
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.holds-hero h1 {
+  font-size: 40px;
+  margin: 15px 0;
+}
+
+.holds-main {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 25px;
+}
+
+.holds-main > h2 {
+  color: #4938a8;
+}
+
+.hold-instruction {
+  margin: 25px 0;
+  padding: 20px;
+  background: #fff1dc;
+  border-left: 5px solid #ed9b38;
+  border-radius: 12px;
+}
+
+.hold-instruction h3 {
+  color: #a75b12;
+}
+
+.hold-instruction p {
+  color: #80664e;
+}
+
+.holds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+
+.hold-card {
+  padding: 25px;
+  background: white;
+  border-radius: 17px;
+  border-top: 5px solid #8055d5;
+  box-shadow: 0 8px 25px rgba(60, 45, 130, 0.09);
+}
+
+.hold-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #4938a8;
+  font-weight: bold;
+}
+
+.hold-status {
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.hold-status.active {
+  background: #dcf8e9;
+  color: #16834d;
+}
+
+.hold-status.expired,
+.hold-status.cancelled {
+  background: #ffe3e3;
+  color: #c03939;
+}
+
+.hold-status.converted {
+  background: #e9e1ff;
+  color: #6944b2;
+}
+
+.hold-card h3 {
+  color: #4938a8;
+  margin: 22px 0;
+  font-size: 21px;
+}
+
+.hold-details {
+  background: #f6f3ff;
+  padding: 15px;
+  border-radius: 11px;
+  overflow-wrap: anywhere;
+}
+
+.hold-details p {
+  color: #6d6685;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.hold-countdown {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff0dc;
+  text-align: center;
+  color: #a75b12;
+}
+
+.hold-countdown span,
+.hold-countdown strong {
+  display: block;
+}
+
+.hold-countdown strong {
+  font-size: 35px;
+  margin: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hold-countdown p {
+  font-size: 12px;
+}
+
+.hold-finished {
+  margin-top: 18px;
+  padding: 13px;
+  background: #f0edfa;
+  color: #68578f;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.empty-holds {
+  text-align: center;
+  padding: 45px 20px;
+  background: white;
+  border-radius: 17px;
+}
+
+.empty-holds h3 {
+  color: #4938a8;
+}
+
+.empty-holds p {
+  color: #77758b;
+}
+
+.hold-error {
+  padding: 13px;
+  background: #ffe3e3;
+  color: #c03939;
+  border-radius: 9px;
+}
+
+@media (max-width: 600px) {
+  .holds-navbar {
+    padding: 0 18px;
+  }
+
+  .holds-hero h1 {
+    font-size: 30px;
+  }
+}
+
+/* CUSTOM CANCEL CONFIRMATION POPUP */
+
+.cancel-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(20, 15, 45, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.cancel-modal {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  border-radius: 22px;
+  padding: 32px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: popupAppear 0.25s ease;
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cancel-modal-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0eaff;
+  border-radius: 50%;
+  font-size: 35px;
+}
+
+.cancel-modal h2 {
+  color: #5633c9;
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.cancel-modal > p {
+  color: #666;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.cancel-modal-details {
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f5f2ff;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #4930a0;
+}
+
+.cancel-modal-details span {
+  color: #777;
+  font-size: 14px;
+}
+
+.cancel-modal .cancel-modal-warning {
+  color: #dc475b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cancel-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.cancel-modal-actions button {
+  flex: 1;
+  padding: 13px 10px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.keep-hold-button {
+  background: #eeeaff;
+  color: #5936d9;
+}
+
+.keep-hold-button:hover {
+  background: #ded5ff;
+}
+
+.confirm-cancel-button {
+  background: linear-gradient(135deg, #ff416c, #ff4b2b);
+  color: white;
+}
+
+.confirm-cancel-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(255, 65, 108, 0.25);
+}
+
+.cancel-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .cancel-modal {
+    padding: 24px 18px;
+  }
+
+  .cancel-modal-actions {
+    flex-direction: column;
+  }
+}

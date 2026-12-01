@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ORGANISER
+}
+
+enum HoldStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  CONVERTED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(USER)
+
+  events       Event[]
+  holds        SeatHold[]
+  bookings     Booking[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Event {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  venue       String?
+  eventDate   DateTime?
+  capacity    Int
+  heldSeats   Int       @default(0)
+  bookedSeats Int       @default(0)
+
+  organiserId String
+  organiser   User      @relation(fields: [organiserId], references: [id], onDelete: Restrict)
+
+  holds       SeatHold[]
+  bookings    Booking[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([organiserId])
+  @@index([eventDate])
+}
+
+model SeatHold {
+  id        String     @id @default(uuid())
+  seats     Int
+  status    HoldStatus @default(ACTIVE)
+  expiresAt DateTime
+
+  userId    String
+  eventId   String
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event     Event      @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  booking   Booking?
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([eventId, status, expiresAt])
+  @@index([status, expiresAt])
+  @@index([userId])
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  seats          Int
+  status         BookingStatus @default(CONFIRMED)
+  idempotencyKey String
+
+  userId         String
+  eventId        String
+  holdId         String        @unique
+
+  user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event          Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  hold           SeatHold      @relation(fields: [holdId], references: [id], onDelete: Restrict)
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId])
+  @@index([eventId, status])
+}

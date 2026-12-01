@@ -1,0 +1,43 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+**/dist/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Allow example environment files
+!.env.example
+!**/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+# Generated Prisma client and local tooling
+backend/generated/
+backend/.agents/
+backend/.claude/
+backend/.cursor/
+backend/.devin/
+
+# Local account management scripts
+backend/reset-organiser-password.js
+backend/check-role.js
+backend/scripts/
