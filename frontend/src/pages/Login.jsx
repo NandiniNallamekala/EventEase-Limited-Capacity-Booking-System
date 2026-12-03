@@ -1,11 +1,11 @@
 
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Login() {
-  const { login } = useAuth();
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,6 +14,7 @@ function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
@@ -21,7 +22,11 @@ function Login() {
       await login({ email, password });
       navigate("/events");
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        "Login failed. Please check your credentials."
+      );
     } finally {
       setLoading(false);
     }
@@ -29,45 +34,42 @@ function Login() {
 
   return (
     <div className="auth-container">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h1>Welcome Back!</h1>
+      <div className="auth-card">
+        <h2>Welcome Back!</h2>
         <p>Login to your EventEase account</p>
 
-        {error && <p className="error-message">{error}</p>}
+        {error && <div className="error-message">{error}</div>}
 
-        <label>Email Address</label>
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        <label>Password</label>
-        <input
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-
-        {/* FORGOT PASSWORD */}
-        <div className="forgot-password-link">
-          <Link to="/forgot-password">
-            Forgot Password?
-          </Link>
-        </div>
-
-      </form>
+          <button type="submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
 
 export default Login;
-
