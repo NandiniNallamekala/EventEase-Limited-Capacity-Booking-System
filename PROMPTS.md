@@ -67,4 +67,8 @@ The following are representative summaries of the prompts used during developmen
 
 ## 5. Important Note
 
-AI assistance was used as a development aid. The generated code was reviewed, tested and integrated into the EventEase project during development. The prompts and issues documented here should be updated to reflect the actual development process.
+## 5. Important Note
+
+AI assistance was used as a development aid throughout the EventEase project. The generated code and suggestions were reviewed, tested, modified where necessary, and integrated into the application during development.
+
+The prompts and issues documented in this file are representative summaries of the actual development process and are not exact conversation transcripts. All implementation decisions, testing, debugging, and final project integration were carried out as part of the project development process.
